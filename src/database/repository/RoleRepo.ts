@@ -10,7 +10,4 @@ async function findByCodes(codes: string[]): Promise<Role[]> {
     .exec();
 }
 
-export default {
-  findByCode,
-  findByCodes,
-};
+export { findByCode, findByCodes };

@@ -2,7 +2,7 @@ import User, { UserModel } from '../model/User';
 import { RoleModel } from '../model/Role';
 import { InternalError } from '../../core/ApiError';
 import { Types } from 'mongoose';
-import KeystoreRepo from './KeystoreRepo';
+import { create as createKeystore} from './KeystoreRepo';
 import Keystore from '../model/Keystore';
 
 async function exists(id: Types.ObjectId): Promise<boolean> {
@@ -80,7 +80,7 @@ async function create(
   user.roles = [role];
   user.createdAt = user.updatedAt = now;
   const createdUser = await UserModel.create(user);
-  const keystore = await KeystoreRepo.create(
+  const keystore = await createKeystore(
     createdUser,
     accessTokenKey,
     refreshTokenKey,
@@ -100,7 +100,7 @@ async function update(
   await UserModel.updateOne({ _id: user._id }, { $set: { ...user } })
     .lean()
     .exec();
-  const keystore = await KeystoreRepo.create(
+  const keystore = await createKeystore(
     user,
     accessTokenKey,
     refreshTokenKey,
@@ -115,7 +115,7 @@ async function updateInfo(user: User): Promise<any> {
     .exec();
 }
 
-export default {
+export {
   exists,
   findPrivateProfileById,
   findById,
