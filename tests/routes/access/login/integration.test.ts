@@ -2,8 +2,8 @@ jest.resetAllMocks(); // make sure we do not have any mocks set from unit tests
 
 import supertest from 'supertest';
 import app from '../../../../src/app';
-import UserRepo from '../../../../src/database/repository/UserRepo';
-import KeystoreRepo from '../../../../src/database/repository/KeystoreRepo';
+import * as UserRepo from '../../../../src/database/repository/UserRepo';
+import * as KeystoreRepo from '../../../../src/database/repository/KeystoreRepo';
 import User, { UserModel } from '../../../../src/database/model/User';
 import bcrypt from 'bcrypt';
 import * as authUtils from '../../../../src/auth/authUtils';

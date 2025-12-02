@@ -9,8 +9,8 @@ import { Types } from 'mongoose';
 import validator, { ValidationSource } from '../../helpers/validator';
 import schema from './schema';
 import asyncHandler from '../../helpers/asyncHandler';
-import authentication from '../../auth/authentication';
-import authorization from '../../auth/authorization';
+import { authentication } from '../../auth/authentication';
+import { authorization } from '../../auth/authorization';
 import role from '../../helpers/role';
 
 const router = express.Router();

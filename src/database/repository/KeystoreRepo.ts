@@ -50,10 +50,4 @@ async function create(
   return keystore.toObject();
 }
 
-export default {
-  findforKey,
-  remove,
-  removeAllForClient,
-  find,
-  create,
-};
+export { findforKey, remove, removeAllForClient, find, create };

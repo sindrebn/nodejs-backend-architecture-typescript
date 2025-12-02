@@ -2,10 +2,10 @@ import express from 'express';
 import { TokenRefreshResponse } from '../../core/ApiResponse';
 import { ProtectedRequest } from 'app-request';
 import { Types } from 'mongoose';
-import UserRepo from '../../database/repository/UserRepo';
+import { findById } from '../../database/repository/UserRepo';
 import { AuthFailureError } from '../../core/ApiError';
 import JWT from '../../core/JWT';
-import KeystoreRepo from '../../database/repository/KeystoreRepo';
+import { find, remove, create } from '../../database/repository/KeystoreRepo';
 import crypto from 'crypto';
 import {
   validateTokenData,
@@ -28,9 +28,7 @@ router.post(
     const accessTokenPayload = await JWT.decode(req.accessToken);
     validateTokenData(accessTokenPayload);
 
-    const user = await UserRepo.findById(
-      new Types.ObjectId(accessTokenPayload.sub),
-    );
+    const user = await findById(new Types.ObjectId(accessTokenPayload.sub));
     if (!user) throw new AuthFailureError('User not registered');
     req.user = user;
 
@@ -40,19 +38,19 @@ router.post(
     if (accessTokenPayload.sub !== refreshTokenPayload.sub)
       throw new AuthFailureError('Invalid access token');
 
-    const keystore = await KeystoreRepo.find(
+    const keystore = await find(
       req.user,
       accessTokenPayload.prm,
       refreshTokenPayload.prm,
     );
 
     if (!keystore) throw new AuthFailureError('Invalid access token');
-    await KeystoreRepo.remove(keystore._id);
+    await remove(keystore._id);
 
     const accessTokenKey = crypto.randomBytes(64).toString('hex');
     const refreshTokenKey = crypto.randomBytes(64).toString('hex');
 
-    await KeystoreRepo.create(req.user, accessTokenKey, refreshTokenKey);
+    await create(req.user, accessTokenKey, refreshTokenKey);
     const tokens = await createTokens(
       req.user,
       accessTokenKey,
